@@ -134,11 +134,11 @@ for(size_t j=0;j<length;++j) {
 Вместо временной ошибки TED используется фазовая ошибка PED. Для BPSK и QPSK в программе применяются разные выражения:
 
 $$
-e_{\mathrm{BPSK}}=\frac{\operatorname{sign}(I)Q}{|z|},
+e_{\mathrm{BPSK}}=\frac{\mathrm{sign}(I)Q}{|z|},
 $$
 
 $$
-e_{\mathrm{QPSK}}=\frac{\operatorname{sign}(I)Q-\operatorname{sign}(Q)I}{\sqrt{2}|z|}.
+e_{\mathrm{QPSK}}=\frac{\mathrm{sign}(I)Q-\mathrm{sign}(Q)I}{\sqrt{2}|z|}.
 $$
 
 Здесь $I$ и $Q$ — составляющие символа после поворота на текущую оценку фазы. Нормировка по амплитуде уменьшает зависимость коэффициентов петли от усиления приёмника.
