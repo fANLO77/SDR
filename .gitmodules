@@ -10,3 +10,9 @@
 [submodule "SoapySDR"]
 	path = SoapySDR
 	url = https://github.com/TelecomDep/SoapySDR.git
+[submodule "imgui"]
+	path = imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "implot"]
+	path = implot
+	url = https://github.com/epezent/implot.git

@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 
-FILENAME = "rx_data.txt"
+FILENAME = "rx_recv.pcm"
 SAMPLE_RATE = 1e6 
 
 def load_iq_from_txt(filename):
@@ -10,35 +10,24 @@ def load_iq_from_txt(filename):
         print(f"Ошибка: Файл '{filename}' не найден!")
         return None, None
 
-    i_vals = []
-    q_vals = []
-    
     try:
-        with open(filename, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith('#'):
-                    continue
-                parts = line.split('\t') 
-                if len(parts) < 3:
-                    parts = line.split()
-                
-                if len(parts) >= 3:
-                    try:
-                        val_i = int(parts[1])
-                        val_q = int(parts[2])
-                        i_vals.append(val_i)
-                        q_vals.append(val_q)
-                    except ValueError:
-                        continue
+        data = np.fromfile(filename, dtype='<i2')
+
+        if len(data) % 2 != 0:
+            data = data[:-1]
+
+        if len(data) == 0:
+            print("Файл пуст.")
+            return None, None
+
+        i_vals = data[0::2]
+        q_vals = data[1::2]
+
+        return i_vals, q_vals
+
     except Exception as e:
         print(f"Ошибка при чтении файла: {e}")
         return None, None
-    if not i_vals:
-        print("Файл пуст или не удалось распарсить данные.")
-        return None, None
-    return np.array(i_vals), np.array(q_vals)
-
 
 def main():
     print(f"Загрузка данных из {FILENAME}...")
@@ -55,12 +44,13 @@ def main():
 
     t = np.arange(num_samples) / SAMPLE_RATE
     
-    MAX_POINTS_TO_PLOT = 8159232
+    MAX_POINTS_TO_PLOT =  8159232
+    MIN_POINTS_TO_PLOT = 1000
     if num_samples > MAX_POINTS_TO_PLOT:
-        print(f"Предупреждение: Точек много ({num_samples}). Рисуем только первые {MAX_POINTS_TO_PLOT}.")
-        t_plot = t[:MAX_POINTS_TO_PLOT]
-        i_plot = I[:MAX_POINTS_TO_PLOT]
-        q_plot = Q[:MAX_POINTS_TO_PLOT]
+        print(f"Рисуем {MIN_POINTS_TO_PLOT}:{MAX_POINTS_TO_PLOT}.")
+        t_plot = t[MIN_POINTS_TO_PLOT:MAX_POINTS_TO_PLOT]
+        i_plot = I[MIN_POINTS_TO_PLOT:MAX_POINTS_TO_PLOT]
+        q_plot = Q[MIN_POINTS_TO_PLOT:MAX_POINTS_TO_PLOT]
     else:
         t_plot = t
         i_plot = I
@@ -91,13 +81,24 @@ def main():
     plt.xlim(-0.5, 0.5) 
     plt.tight_layout()
 
-    plt.figure(figsize=(12, 6))
-    plt.scatter(I, Q, color='green', linewidth=0.8)
-    plt.title('Диаграмма созвездия (I vs Q)')
-    plt.xlabel('I (реальная часть)')
-    plt.ylabel('Q (мнимая часть)')
-    plt.grid(True, linestyle='--', alpha=0.7)
-    plt.axis('equal')
+    ig, axes = plt.subplots(5, 2, figsize=(14, 20))
+
+    for k in range(10):
+        ax = axes[k // 2, k % 2]
+
+        i_subset = i_plot[k::10]
+        q_subset = q_plot[k::10]
+
+        ax.scatter(i_subset, q_subset,
+                   color='green', s=2, alpha=0.6)
+
+        ax.set_title(f'Созвездие: элементы {k}, {k+10}, {k+20}...')
+        ax.set_xlabel('I')
+        ax.set_ylabel('Q')
+        ax.grid(True, linestyle='--', alpha=0.7)
+        ax.axis('equal')
+
+    plt.suptitle('Созвездия IQ по 10 последовательностям', fontsize=15)
     plt.tight_layout()
     plt.show()
 
